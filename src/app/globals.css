@@ -200,9 +200,9 @@ p { font-size: 16px; line-height: 1.6; opacity: .78; margin: 0; }
 .fan-ghost, .fan .fcard { position: absolute; left: 0; bottom: 0; width: var(--cw); transform-origin: 50% var(--origin); }
 .fan-ghost { aspect-ratio: 5 / 7; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
 .fan .fcard { opacity: var(--vis, 1); transform: translateX(-50%) rotate(calc(var(--a) + var(--push, 0deg))) translateY(var(--ly, 0px));
-  transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  transition: transform calc(.45s * var(--tr, 1)) cubic-bezier(.2,.8,.2,1); }
 /* while it unfolds out of its shard the card is still raw glass: bright and frosted, clearing as it opens */
-.fan .fcard .fc-inner { transform: scale(calc(.55 + .45 * var(--mo, 1))) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.fan .fcard .fc-inner { transform: scale(calc(.55 + .45 * var(--mo, 1))) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform calc(.3s * var(--tr, 1)) cubic-bezier(.2,.8,.2,1); }
 .fan .fcard .front { filter: brightness(calc(1 + .5 * (1 - var(--mo, 1)))) blur(calc((1 - var(--mo, 1)) * 5px)) saturate(calc(.4 + .6 * var(--mo, 1))); }
 .fan .fcard.lift { --ly: calc(var(--cw) * -.2); }
 .fan .fcard:focus-visible { outline: none; }

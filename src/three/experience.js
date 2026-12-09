@@ -280,8 +280,13 @@ export async function start(opts) {
         const mo = SH ? smooth(land(j) + 0.004, land(j) + 0.06, m) : 1, a = (50 - 50 * mo).toFixed(2), b = (50 + 50 * mo).toFixed(2);
         put(c, '--vis', vis.toFixed(3)); put(c, '--mo', mo.toFixed(3));
         put(c.firstElementChild, 'clipPath', mo > 0.999 ? '' : `polygon(${a}% ${(6 * (1 - mo)).toFixed(2)}%, ${b}% ${(6 * (1 - mo)).toFixed(2)}%, 100% 100%, 0% 100%)`);
-        put(c, 'pointerEvents', vis > 0.5 && spread > 0.6 ? 'auto' : 'none');
-        if (c.tabIndex !== (vis > 0.5 ? 0 : -1)) c.tabIndex = vis > 0.5 ? 0 : -1;
+        // clickable as soon as it's a whole card, even mid-deal (the scroll can come to rest there)
+        const live = vis > 0.5 && mo > 0.9;
+        put(c, 'pointerEvents', live ? 'auto' : 'none');
+        if (c.tabIndex !== (live ? 0 : -1)) c.tabIndex = live ? 0 : -1;
+        // the hover / tilt easing only once the hand has settled: while the scene moves the cards every frame, an
+        // easing restarted each frame makes them lag and wobble behind where they should be
+        put(c, '--tr', spread > 0.999 && mo > 0.999 ? '1' : '0');
       });
     }
 
