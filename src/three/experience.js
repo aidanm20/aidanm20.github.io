@@ -109,7 +109,7 @@ export async function start(opts) {
   const fanDom = { fan: null, ghost: null, cards: [] };
   const fanEls = () => { if (!fanDom.fan) { fanDom.fan = document.querySelector('.fan'); fanDom.ghost = document.querySelector('.fan-ghost'); fanDom.cards = [...document.querySelectorAll('.fan .fcard')]; } return fanDom.fan ? fanDom : null; };
   const ndc = new THREE.Vector3(), tgt = new THREE.Vector3(), gInv = new THREE.Quaternion(), qW = new THREE.Quaternion();
-  const land = (j) => 0.3 + j * 0.08;
+  const land = (j) => 0.2 + j * 0.105;
   // write a style only when its value changes, so the fan doesn't restyle the page every frame while nothing moves
   const put = (el, k, val) => { const c = el.__put || (el.__put = {}); if (c[k] !== val) { c[k] = val; if (k[0] === '-') el.style.setProperty(k, val); else el.style[k] = val; } };   // when card j's shard lands (in units of the work section's "deal" progress)
 
@@ -150,7 +150,7 @@ export async function start(opts) {
     const shat = smooth(0.05, 0.62, P.split);   // a slow break over most of the (long) section, then all three services hold
     const reform = smooth(0, 0.85, P.contact);
     const kP = [smooth(0.5, 1, shat), smooth(0.25, 0.7, shat), smooth(0, 0.45, shat)].map((k) => k * (1 - reform));
-    const m = FAN ? smooth(0, 0.27, P.work) * (1 - smooth(0.86, 1, P.work)) : ph.carIn;   // deal, long hold on the full hand, then back to shards
+    const m = FAN ? smooth(0, 0.5, P.work) * (1 - smooth(0.88, 1, P.work)) : ph.carIn;   // deal, long hold on the full hand, then back to shards
     const broken = kP.map((k) => k > 0.04);   // per part (base, torso, head): solid glass, or already triangles
     const modelVis = NEW ? smooth(0.86, 1, morph) : smooth(0.86, 1, morph) * (broken[0] ? 0 : 1);
     const shardVis = smooth(0, 0.05, shat) * (1 - smooth(0.9, 1, reform));
@@ -276,10 +276,10 @@ export async function start(opts) {
       put(fd2.fan.parentElement, '--head', smooth(0.76, 0.95, m).toFixed(3));
       fd2.cards.forEach((c, j) => {
         // the card appears as a glass triangle over its shard, then unfolds into the full card and clears up
-        const vis = SH ? smooth(land(j) - 0.006, land(j) + 0.012, m) : smooth(0.5, 0.8, m);
-        const mo = SH ? smooth(land(j) + 0.004, land(j) + 0.06, m) : 1, a = (50 - 50 * mo).toFixed(2), b = (50 + 50 * mo).toFixed(2);
+        // the card grows out of its shard: fades in small and soft, then sharpens to full size
+        const vis = SH ? smooth(land(j) - 0.01, land(j) + 0.025, m) : smooth(0.5, 0.8, m);
+        const mo = SH ? smooth(land(j) - 0.005, land(j) + 0.075, m) : 1;
         put(c, '--vis', vis.toFixed(3)); put(c, '--mo', mo.toFixed(3));
-        put(c.firstElementChild, 'clipPath', mo > 0.999 ? '' : `polygon(${a}% ${(6 * (1 - mo)).toFixed(2)}%, ${b}% ${(6 * (1 - mo)).toFixed(2)}%, 100% 100%, 0% 100%)`);
         // clickable as soon as it's a whole card, even mid-deal (the scroll can come to rest there)
         const live = vis > 0.5 && mo > 0.9;
         put(c, 'pointerEvents', live ? 'auto' : 'none');

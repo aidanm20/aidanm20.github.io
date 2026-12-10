@@ -61,7 +61,8 @@ export default function ProjectFan() {
     const ctr = document.createElement('div'); ctr.className = 'fc-controls';
     ctr.innerHTML = `<button type="button" data-a="prev" aria-label="Previous project">←</button><span class="fc-c"></span><button type="button" data-a="next" aria-label="Next project">→</button><button type="button" data-a="close">Close ✕</button>`;
     document.body.append(backdrop, ctr);
-    const DUR = 900, EASE = 'cubic-bezier(.2,.8,.2,1)';
+    const DUR = 1500, BACK = 950, EASE = 'cubic-bezier(.22,.9,.25,1)';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cur = -1, clone: HTMLElement | null = null, lastFocus: HTMLElement | null = null;
     const lenis = () => (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
 
@@ -76,13 +77,29 @@ export default function ProjectFan() {
     function startTransform(src: HTMLElement, s: { w: number; h: number; dy: number }) {
       const r = src.getBoundingClientRect(), i = +(src.dataset.i ?? 0);
       const dx = r.left + r.width / 2 - innerWidth / 2, dy = r.top + r.height / 2 - (innerHeight / 2 + s.dy);
-      return `perspective(1600px) translate3d(${dx}px, ${dy}px, 0) rotate(${spreadDeg() * (i - mid)}deg) scale(${src.offsetWidth / s.w})`;
+      // same list of functions as END, so the browser tweens each one straight across (a mismatched list falls back to
+      // matrix interpolation, which threw the card off the top of the screen mid-flight)
+      return `translate3d(${dx}px, ${dy}px, 0) rotate(${spreadDeg() * (i - mid)}deg) scale(${src.offsetWidth / s.w})`;
     }
+    const END = 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)';
+    // the flip: a little past the back, a swing back past it, then it settles (rotateY values; 180 = detail side)
+    const FLIP = [0, 200, 166, 186, 177, 180], FLIP_AT = [0, 0.5, 0.68, 0.82, 0.92, 1];
     function fly(c: HTMLElement, i: number) {
       const src = cards[i], s = size();
       c.style.zIndex = '79'; c.classList.remove('flipped', 'settled'); tilt(c, 0, 0, false);
-      c.style.transform = startTransform(src, s);
-      setTimeout(() => { c.remove(); if (!document.querySelector(`.fc-clone[data-i="${i}"]`)) src.style.visibility = ''; }, DUR);
+      const inner = c.firstElementChild as HTMLElement;
+      // sent back mid-flight (quick ←/→): carry on from wherever it is right now instead of jumping
+      const busy = c.getAnimations({ subtree: true }).length > 0;
+      const from = busy ? getComputedStyle(c).transform : END, fromI = busy ? getComputedStyle(inner).transform : 'rotateY(180deg)';
+      c.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      inner.style.transition = 'none';
+      const done = () => { c.remove(); if (!document.querySelector(`.fc-clone[data-i="${i}"]`)) src.style.visibility = ''; };
+      if (still) return done();
+      // back to its place in the hand: shrinks a touch first, turns face-up on the way, then drops in
+      c.animate([{ transform: from }, { transform: 'translate3d(0px, 0px, 0px) rotate(0deg) scale(.9)', offset: 0.25 }, { transform: startTransform(src, s) }],
+        { duration: BACK, easing: 'cubic-bezier(.5,0,.25,1)', fill: 'forwards' }).onfinish = done;
+      inner.animate([{ transform: fromI }, { transform: 'rotateY(-12deg)', offset: 0.7 }, { transform: 'rotateY(0deg)' }],
+        { duration: BACK, easing: 'ease-in-out', fill: 'forwards' });
     }
     function open(i: number) {
       if (clone) fly(clone, cur);
@@ -92,14 +109,19 @@ export default function ProjectFan() {
       const c = src.cloneNode(true) as HTMLElement;
       c.classList.add('fc-clone'); c.classList.remove('flipped', 'lift');
       c.removeAttribute('tabindex'); c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-label', PROJECTS[i].name);
-      c.style.cssText = `width:${s.w}px;height:${s.h}px;margin:${-s.h / 2 + s.dy}px 0 0 ${-s.w / 2}px;transform:${startTransform(src, s)};transition:none;--vis:1`;
+      c.style.cssText = `width:${s.w}px;height:${s.h}px;margin:${-s.h / 2 + s.dy}px 0 0 ${-s.w / 2}px;transform:${END};transition:none;--vis:1;--mo:1`;
+      const inner = c.firstElementChild as HTMLElement; inner.style.transition = 'none';
       document.body.appendChild(c);
       src.style.visibility = 'hidden';
-      c.getBoundingClientRect();
-      c.style.transition = `transform ${DUR}ms ${EASE}`;
-      c.style.transform = 'perspective(1600px) translate3d(0,0,0) scale(1)';
-      requestAnimationFrame(() => c.classList.add('flipped'));
-      setTimeout(() => { if (clone === c) c.classList.add('settled'); }, DUR + 150);   // flip done: tilt follows the pointer quickly from here
+      c.classList.add('flipped');
+      if (!still) {
+        // rises out of the hand and zooms up to the middle (a little past full size, then eases back) while it turns over,
+        // swinging back and forth before it settles on the detail side
+        c.animate([{ transform: startTransform(src, s) }, { transform: 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1.05)', offset: 0.55 }, { transform: END }],
+          { duration: DUR, easing: EASE });
+        inner.animate(FLIP.map((y, k) => ({ transform: `rotateY(${y}deg)`, offset: FLIP_AT[k] })), { duration: DUR, delay: 120, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'backwards' });
+      }
+      setTimeout(() => { if (clone === c) { inner.style.transition = ''; c.classList.add('settled'); } }, still ? 0 : DUR + 150);   // flip done: tilt follows the pointer quickly from here
       tiltOn(c, 9, 11);
       clone = c;
       document.body.classList.add('fc-open');

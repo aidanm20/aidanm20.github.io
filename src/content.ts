@@ -39,11 +39,12 @@ export const PROJECTS: Project[] = [
     shot: '/covers/prjkt.jpg',
   },
   {
-    name: 'Best-Brawl',
-    tag: 'Cloudflare Workers · SQL · React',
-    blurb: 'A Brawl Stars battle tracker: a Cloudflare Worker polls the game API, cleans up and de-duplicates every match into a SQL database, and a React app turns it into a battle log.',
-    repo: 'https://github.com/aidanm20/Best-Brawl',
-    shot: '/covers/brawl.jpg',   // draft graphic (no live demo)
+    name: 'Orebit',
+    tag: 'JavaScript · HTML · CSS',
+    blurb: 'A merge-and-idle mining game for the browser: mine ore, merge it into glowing gems, link stars into constellations, open relic crates, then go Supernova to start a new star system.',
+    live: 'https://aidanm20.github.io/orebit/',
+    repo: 'https://github.com/aidanm20/orebit',
+    shot: '/covers/orebit.jpg',
   },
   {
     name: 'aidanNikki',
@@ -54,11 +55,12 @@ export const PROJECTS: Project[] = [
     shot: '/covers/nikki.jpg',
   },
   {
-    name: '365x',
-    tag: 'HTML · CSS · JS',
-    blurb: 'Thirty-minute projects, every day, just for fun. A running sketchbook of small ideas.',
-    repo: 'https://github.com/aidanm20/365x__Projekt',
-    shot: '/covers/365x.jpg',    // draft graphic: update the DAY counter as you go
+    name: 'Polar Bear Fishing',
+    tag: 'Three.js · Web Audio · JavaScript',
+    blurb: 'A cozy cel-shaded 3D fishing game that runs from a single file. Each day has three mini games (leaping fish, a spinning reel, glowing rhythm lanes), 24 fish to catch, and Career and Chill modes.',
+    live: 'https://aidanm20.github.io/286_fishingGame/',
+    repo: 'https://github.com/aidanm20/286_fishingGame',
+    shot: '/covers/fishing.jpg',
   },
 ];
 

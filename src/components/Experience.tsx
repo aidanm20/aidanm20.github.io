@@ -18,7 +18,7 @@ const H_NEW = { hero: 130, about: 220, split: 370, work: 400, contact: 120 } as 
    ?shatter=new / ?scroll=old switch them back for comparison; ?name=crisp tries a sharper particle "Aidan";
    ?work=deck brings back the one-card-at-a-time deck (default is the fanned hand); ?lab=1 shows the switch panel. */
 /* the fanned hand needs far less scroll than the deck (one beat instead of six) */
-const WORK_FAN = { old: 340, new: 300 } as const;
+const WORK_FAN = { old: 500, new: 460 } as const;   // long enough that each card's deal gets its own stretch of scroll
 const DEFAULTS = { shatter: 'old', scroll: 'new', name: 'soft' } as const;
 const NAME_MODES = ['soft', 'crisp'] as const;
 const useSearch = () => useSyncExternalStore(() => () => {}, () => location.search, () => '');
@@ -99,7 +99,7 @@ export default function Experience() {
         removers.forEach((r) => r()); removers = [];
         const beats = [0, at(about.current, 0.5),   // middle of the Ice-to-meet-you hold
           ...[0.2, 0.4, 0.75].map((f) => at(split.current, f)),                                  // each service as it breaks off, then all three held
-          ...(workMode === 'fan' ? [at(work.current, 0.56)]                                        // the fanned hand, fully dealt
+          ...(workMode === 'fan' ? [at(work.current, 0.64)]                                        // the fanned hand, fully dealt
             : PROJECTS.map((_, i) => at(work.current, 0.2 + (i * 0.58) / (PROJECTS.length - 1)))), // each card's dwell
           at(contact.current, 1)];
         beats.forEach((y) => removers.push(snap.add(y)));
