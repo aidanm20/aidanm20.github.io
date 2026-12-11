@@ -126,9 +126,9 @@ export default function Experience() {
 
       <main>
         <section id="hero" ref={hero} className="sec hero" style={{ height: `${H.hero}vh` }}>
-          <div className="stick"><h1 className="sr-only">Aidan M. · full-stack developer</h1>
+          <div className="stick"><h1 className="sr-only">Aidan M. · full stack developer</h1>
             {/* only shown when 3D can't run (the particle "Aidan" is drawn by the scene otherwise) */}
-            <div className="hero-2d" aria-hidden="true"><span className="nm">Aidan</span><span className="tagline">Full-stack developer</span></div>
+            <div className="hero-2d" aria-hidden="true"><span className="nm">Aidan</span><span className="tagline">Full Stack Developer</span></div>
           </div>
         </section>
 

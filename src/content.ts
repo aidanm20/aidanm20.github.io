@@ -15,7 +15,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Apato',
     tag: 'Next.js · Supabase · Mapbox · Claude API',
-    blurb: 'Apartment comparison that weighs real monthly cost, commute, must-haves and lifestyle fit. An AI guide named Rae asks only the questions that could change your decision, then ranks your options.',
+    blurb: 'Apartment comparison that weighs real monthly cost, commute, must haves and lifestyle fit. An AI guide named Rae asks only the questions that could change your decision, then ranks your options.',
     live: 'https://apatotest.vercel.app/',
     repo: 'https://github.com/aidanm20/Apato',
     credit: 'with Yuchun Zhang',
@@ -24,7 +24,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Reimagining Belonging',
     tag: 'Mapbox · Node · Express · MongoDB',
-    blurb: 'A scroll-driven web story about what "home" means for Gen Z: an interactive migration map, seven participant stories, and a tool to generate your own belonging icon.',
+    blurb: 'A scroll driven web story about what "home" means for Gen Z: an interactive migration map, seven participant stories, and a tool to generate your own belonging icon.',
     live: 'https://aidanm20.github.io/Reimagining_Belonging/',
     repo: 'https://github.com/aidanm20/Reimagining_Belonging',
     credit: 'with Yuchun Zhang',
@@ -33,7 +33,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'PRJKTSPRSPD',
     tag: 'Three.js · Web Audio · IndexedDB',
-    blurb: 'A free music app for sped-up and pitched songs: a 3D vaporwave visualizer, a mixer for speed, pitch and reverb, nightcore/lofi presets, a pomodoro timer, and songs saved right in your browser.',
+    blurb: 'A free music app for sped up and pitched songs: a 3D vaporwave visualizer, a mixer for speed, pitch and reverb, nightcore/lofi presets, a pomodoro timer, and songs saved right in your browser.',
     live: 'https://musicapp-lovat-five.vercel.app',
     repo: 'https://github.com/aidanm20/PRJKTSPRSPD',
     shot: '/covers/prjkt.jpg',
@@ -41,7 +41,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Orebit',
     tag: 'JavaScript · HTML · CSS',
-    blurb: 'A merge-and-idle mining game for the browser: mine ore, merge it into glowing gems, link stars into constellations, open relic crates, then go Supernova to start a new star system.',
+    blurb: 'A merge and idle mining game for the browser: mine ore, merge it into glowing gems, link stars into constellations, open relic crates, then go Supernova to start a new star system.',
     live: 'https://aidanm20.github.io/orebit/',
     repo: 'https://github.com/aidanm20/orebit',
     shot: '/covers/orebit.jpg',
@@ -57,7 +57,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Polar Bear Fishing',
     tag: 'Three.js · Web Audio · JavaScript',
-    blurb: 'A cozy cel-shaded 3D fishing game that runs from a single file. Each day has three mini games (leaping fish, a spinning reel, glowing rhythm lanes), 24 fish to catch, and Career and Chill modes.',
+    blurb: 'A cozy cel shaded 3D fishing game that runs from a single file. Each day has three mini games (leaping fish, a spinning reel, glowing rhythm lanes), 24 fish to catch, and Career and Chill modes.',
     live: 'https://aidanm20.github.io/286_fishingGame/',
     repo: 'https://github.com/aidanm20/286_fishingGame',
     shot: '/covers/fishing.jpg',
@@ -85,6 +85,6 @@ export const CONTACT = {
 
 export const SITE = {
   name: 'Aidan M.',
-  title: 'Aidan M. · Full-Stack Developer',
+  title: 'Aidan M. · Full Stack Developer',
   description: 'CS sophomore & D1 tennis player at Monmouth University. I build creative, interactive websites: 3D, motion, frontend and backend.',
 };
