@@ -132,10 +132,20 @@ export async function start(opts) {
       else qBad = qGood = 0;
     }
     // the scene follows a smoothed scroll that may only advance ~1.8 screens/s: fast flicks still show the animation, scrolling is never blocked
-    const want = (scrollY - sy) * (1 - Math.exp(-rdt * follow.rate)), maxStep = innerHeight * follow.cap * rdt;
+    // While the cards are being dealt (or gathered back up) and the page is resting in the projects section, the scene
+    // plays at most ~0.4 screens/s, so a snap, a nav-link jump or a hard flick still shows each card land instead of
+    // rushing the whole deal through in under a second. Passing straight through to contact is not slowed.
+    let dealSlow = false;
+    if (FAN && secs.work) {
+      const w = secs.work, top = w.offsetTop, span = Math.max(1, w.offsetHeight - innerHeight);
+      const at = (y) => (y - top) / span, a = at(sy), b = at(scrollY);
+      const zone = (p) => (p > -0.05 && p < 0.55) || (p > 0.86 && p < 1.02);
+      dealSlow = b >= 0 && b <= 1 && a > -0.05 && a < 1.02 && (zone(a) || (a < 0.55 && b > 0.05) || (a > 0.86 && b < 0.95));
+    }
+    const want = (scrollY - sy) * (1 - Math.exp(-rdt * (dealSlow ? 5 : follow.rate))), maxStep = innerHeight * (dealSlow ? 0.4 : follow.cap) * rdt;
     // ...except during a nav-link jump (already paced by its own smooth scroll): then the scene keeps up exactly, so the
     // 3D shards and the page's cards and text stay in step all the way through
-    if ((window.__navJump || 0) > now) sy = scrollY;
+    if ((window.__navJump || 0) > now && !dealSlow) sy = scrollY;
     else sy += Math.sign(want) * Math.min(Math.abs(want), maxStep);
     const P = getP(secs, sy), ph = phases(P, sy);
     const fit = clamp(S.view.aspect / 1.7, 0.55, 1);
