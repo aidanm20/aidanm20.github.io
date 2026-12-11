@@ -56,6 +56,8 @@ export default function ProjectFan() {
   useEffect(() => {
     const fan = fanRef.current; if (!fan) return;
     const cards = [...fan.querySelectorAll<HTMLElement>('.fcard')];
+    // decode the screenshots now, so the first deal and the first card opened don't stall on image decoding
+    fan.querySelectorAll('img').forEach((im) => { im.decode?.().catch(() => {}); });
     const mid = (N - 1) / 2;
     const backdrop = document.createElement('div'); backdrop.className = 'fc-backdrop';
     const ctr = document.createElement('div'); ctr.className = 'fc-controls';

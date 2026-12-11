@@ -20,7 +20,7 @@ export function GET() {
         {flake}
         <div style={{ fontSize: 30, letterSpacing: 8, textTransform: 'uppercase', opacity: 0.6 }}>Portfolio</div>
         <div style={{ fontSize: 120, fontWeight: 700, letterSpacing: -4, marginTop: 10 }}>Aidan M.</div>
-        <div style={{ fontSize: 38, marginTop: 18, maxWidth: 760, opacity: 0.8 }}>Creative developer · CS @ Monmouth · D1 tennis</div>
+        <div style={{ fontSize: 38, marginTop: 18, maxWidth: 760, opacity: 0.8 }}>Full-stack developer · CS @ Monmouth · D1 tennis</div>
         <div style={{ fontSize: 26, marginTop: 34, letterSpacing: 5, textTransform: 'uppercase', color: '#2a6fb3' }}>Open to internships &amp; freelance</div>
       </div>
     ),

@@ -8,7 +8,7 @@ const ITEMS = [
   { id: 'hero', label: '', short: '', at: 0 },
   { id: 'about', label: 'Introduction', short: 'Intro', at: 0.5 },
   { id: 'split', label: 'Services', short: 'Services', at: 0.75 },
-  { id: 'work', label: 'Projects', short: 'Projects', at: 0.2, fanAt: 0.64 },   // fanned hand: once every card is dealt
+  { id: 'work', label: 'Projects', short: 'Projects', at: 0.2, fanAt: 0.5 },   // fanned hand: once every card is dealt
   { id: 'contact', label: 'Contact', short: 'Contact', at: 1 },
 ];
 

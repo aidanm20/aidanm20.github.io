@@ -13,6 +13,7 @@ import { PROJECTS } from '../content';
 import { loadFractured, makeIceDust } from './fracture.js';
 
 const yieldToMain = () => new Promise((r) => setTimeout(r, 0));
+const TAU0 = Math.PI * 2;
 
 export async function start(opts) {
   const { canvas, secs, fonts, getMailHover = () => 0, lite = false, reducedMotion = false, signal, shatter = 'old', name: nameMode = 'soft', work: workMode = 'fan', follow = { rate: 6, cap: 1.8 } } = opts;
@@ -113,9 +114,39 @@ export async function start(opts) {
   // write a style only when its value changes, so the fan doesn't restyle the page every frame while nothing moves
   const put = (el, k, val) => { const c = el.__put || (el.__put = {}); if (c[k] !== val) { c[k] = val; if (k[0] === '-') el.style.setProperty(k, val); else el.style[k] = val; } };   // when card j's shard lands (in units of the work section's "deal" progress)
 
+  /* warm-up: compile every shader and upload every texture now, during the intro, instead of the first time each part
+     comes on screen (the shatter, the shards, the cards). That first-time GPU work is what made the first run through
+     the site stutter while later runs were smooth. Hidden parts are shown only for the synchronous compile call (no frame
+     is drawn in between); compileAsync then finishes linking in the background without blocking the page. */
+  {
+    const hidden = []; S.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    S.scene.traverse((o) => {
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      mats.forEach((mt) => {
+        for (const k in mt) { const x = mt[k]; if (x && x.isTexture) S.renderer.initTexture(x); }
+        if (mt.uniforms) for (const k in mt.uniforms) { const x = mt.uniforms[k].value; if (x && x.isTexture) S.renderer.initTexture(x); }
+      });
+    });
+    let warm = null;
+    try { warm = S.renderer.compileAsync ? S.renderer.compileAsync(S.scene, S.camera) : (S.renderer.compile(S.scene, S.camera), null); } catch {}
+    hidden.forEach((o) => (o.visible = false));
+    if (warm) warm.catch(() => {});
+  }
+
   /* loop */
   const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), tv = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), sc = new THREE.Vector3();
   let sy = scrollY, pos = 0, lastNow = performance.now();
+  let dealIn = 0, dealOut = 0;   // fan deal progress (0..1), driven by time once triggered
+  const DEAL_IN = 3.2, DEAL_BACK = 2.2;   // seconds for the whole deal in, and for gathering back into shards
+  const toward = (x, to, step) => (x < to ? Math.min(to, x + step) : Math.max(to, x - step));
+  // As the shards gather into the cards, the spinning group comes to rest facing front. It turns on to the next full
+  // turn in the direction it was already spinning (decided when the gathering starts), never winding back.
+  let spinTo = 0, spinDir = 1, lastSpin = 0;
+  const settleSpin = (spin, mm) => {
+    if (mm < 1e-4) { spinDir = spin >= lastSpin ? 1 : -1; spinTo = spinDir > 0 ? Math.ceil((spin + 0.8) / TAU0) * TAU0 : Math.floor((spin - 0.8) / TAU0) * TAU0; }
+    lastSpin = spin;
+    return lerp(spinDir > 0 ? Math.min(spin, spinTo) : Math.max(spin, spinTo), spinTo, mm);
+  };
   let qFrames = 0, qT0 = performance.now(), qStep = 0, qBad = 0, qGood = 0;   // adaptive quality
   const DPR0 = S.renderer.getPixelRatio();
   S.run((t, dt) => {
@@ -132,20 +163,10 @@ export async function start(opts) {
       else qBad = qGood = 0;
     }
     // the scene follows a smoothed scroll that may only advance ~1.8 screens/s: fast flicks still show the animation, scrolling is never blocked
-    // While the cards are being dealt (or gathered back up) and the page is resting in the projects section, the scene
-    // plays at most ~0.4 screens/s, so a snap, a nav-link jump or a hard flick still shows each card land instead of
-    // rushing the whole deal through in under a second. Passing straight through to contact is not slowed.
-    let dealSlow = false;
-    if (FAN && secs.work) {
-      const w = secs.work, top = w.offsetTop, span = Math.max(1, w.offsetHeight - innerHeight);
-      const at = (y) => (y - top) / span, a = at(sy), b = at(scrollY);
-      const zone = (p) => (p > -0.05 && p < 0.55) || (p > 0.86 && p < 1.02);
-      dealSlow = b >= 0 && b <= 1 && a > -0.05 && a < 1.02 && (zone(a) || (a < 0.55 && b > 0.05) || (a > 0.86 && b < 0.95));
-    }
-    const want = (scrollY - sy) * (1 - Math.exp(-rdt * (dealSlow ? 5 : follow.rate))), maxStep = innerHeight * (dealSlow ? 0.4 : follow.cap) * rdt;
+    const want = (scrollY - sy) * (1 - Math.exp(-rdt * follow.rate)), maxStep = innerHeight * follow.cap * rdt;
     // ...except during a nav-link jump (already paced by its own smooth scroll): then the scene keeps up exactly, so the
     // 3D shards and the page's cards and text stay in step all the way through
-    if ((window.__navJump || 0) > now && !dealSlow) sy = scrollY;
+    if ((window.__navJump || 0) > now) sy = scrollY;
     else sy += Math.sign(want) * Math.min(Math.abs(want), maxStep);
     const P = getP(secs, sy), ph = phases(P, sy);
     const fit = clamp(S.view.aspect / 1.7, 0.55, 1);
@@ -160,7 +181,14 @@ export async function start(opts) {
     const shat = smooth(0.05, 0.62, P.split);   // a slow break over most of the (long) section, then all three services hold
     const reform = smooth(0, 0.85, P.contact);
     const kP = [smooth(0.5, 1, shat), smooth(0.25, 0.7, shat), smooth(0, 0.45, shat)].map((k) => k * (1 - reform));
-    const m = FAN ? smooth(0, 0.5, P.work) * (1 - smooth(0.88, 1, P.work)) : ph.carIn;   // deal, long hold on the full hand, then back to shards
+    // fan: the deal runs on time, not scroll. Once the projects section is reached it plays all the way to the full hand
+    // (and back out to shards at the end of the section) at its own pace, so it never stops half-dealt or rushes.
+    if (FAN) {
+      const inT = P.work > 0.03 ? 1 : 0, outT = P.work > 0.9 ? 1 : 0;
+      dealIn = reducedMotion ? inT : toward(dealIn, inT, rdt / (inT ? DEAL_IN : DEAL_BACK));
+      dealOut = reducedMotion ? outT : toward(dealOut, outT, rdt / (outT ? DEAL_BACK : DEAL_IN));
+    }
+    const m = FAN ? dealIn * (1 - dealOut) : ph.carIn;   // deal, hold on the full hand, then back to shards
     const broken = kP.map((k) => k > 0.04);   // per part (base, torso, head): solid glass, or already triangles
     const modelVis = NEW ? smooth(0.86, 1, morph) : smooth(0.86, 1, morph) * (broken[0] ? 0 : 1);
     const shardVis = smooth(0, 0.05, shat) * (1 - smooth(0.9, 1, reform));
@@ -209,7 +237,7 @@ export async function start(opts) {
       // whole snowman until the first crack (mid-glint), and again once it has fully reformed
       const intact = FR.U.uCrack.value < 1e-5 && Math.max(...kN) < 1e-4 && mm < 1e-4;
       if (FR.whole) { FR.whole.visible = intact; FR.glassMesh.visible = !intact; }
-      SM.root.rotation.y = faceSpin * (1 - mm); SM.root.position.set(side * (1 - mm), SM.root.position.y * (1 - mm), 0);
+      SM.root.rotation.y = settleSpin(faceSpin, mm); SM.root.position.set(side * (1 - mm), SM.root.position.y * (1 - mm), 0);
       const wp = inContact ? (t - waveStart) % 9 : 99, wave = wp < 2.2 ? Math.sin(Math.PI * wp / 2.2) * (0.55 + Math.sin(wp * 11) * 0.28) : 0;
       FR.rigid.forEach((r) => {
         const k = kN[r.part], ke = 1 - Math.exp(-4 * k);
@@ -226,7 +254,7 @@ export async function start(opts) {
     // shards: burst head → torso → base, then fly together to trace the first card's outline
     shardGroup.visible = !!SH && shardVis > 0.01;
     if (SH && shardGroup.visible) {   // skip all 700 shard updates while none are on screen (intro, contact)
-    shardGroup.rotation.y = faceSpin * (1 - mm); shardGroup.position.set(side, Math.sin(t * 0.8) * 0.05 * (1 - mm) + phY, 0); shardGroup.scale.setScalar(phS);
+    shardGroup.rotation.y = NEW ? SM.root.rotation.y : settleSpin(faceSpin, mm); shardGroup.position.set(side, Math.sin(t * 0.8) * 0.05 * (1 - mm) + phY, 0); shardGroup.scale.setScalar(phS);
     const d = SH.d, spinMul = reducedMotion ? 0.3 : 1;
     // fan: where the dealt cards land (the hidden .fan-ghost), in the shard group's local space, and the card's size
     let cardSz = 0;

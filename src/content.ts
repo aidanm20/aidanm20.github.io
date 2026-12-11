@@ -85,6 +85,6 @@ export const CONTACT = {
 
 export const SITE = {
   name: 'Aidan M.',
-  title: 'Aidan M. · Creative developer',
+  title: 'Aidan M. · Full-Stack Developer',
   description: 'CS sophomore & D1 tennis player at Monmouth University. I build creative, interactive websites: 3D, motion, frontend and backend.',
 };
